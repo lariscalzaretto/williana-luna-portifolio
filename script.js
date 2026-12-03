@@ -39,6 +39,17 @@
         openModal(imageModal);
     }));
 
+    /* ---------- Serviços: detalhes abrem ao tocar ---------- */
+    $$('.svc').forEach(card => {
+        const more = $('.svc-more', card);
+        const toggle = (open) => {
+            card.classList.toggle('open', open);
+            more.setAttribute('aria-expanded', String(open));
+        };
+        more.addEventListener('click', e => { e.stopPropagation(); toggle(true); });
+        $('.svc-less', card).addEventListener('click', e => { e.stopPropagation(); toggle(false); });
+    });
+
     /* ---------- Vídeos leves: tocam só quando aparecem na tela ---------- */
     const io = new IntersectionObserver(entries => {
         entries.forEach(({ target, isIntersecting }) => {
@@ -59,10 +70,19 @@
     /* ---------- Feeds: troca manual pelos pontinhos ---------- */
     const shots = $$('.feed-shot');
     const dots = $$('.feed-dot');
+    const igUser = $('#igUser');
+    const igLogo = $('#igLogo');
+    const igAvatar = $('.ig-avatar');
     const showFeed = (i) => {
         shots.forEach((s, k) => s.classList.toggle('is-on', k === i));
         dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
+        const { name, logo } = shots[i].dataset;
+        igUser.textContent = name || 'perfil da marca';
+        igLogo.hidden = !logo;
+        if (logo) igLogo.src = logo;
+        igAvatar.classList.toggle('has-logo', !!logo);
     };
+    showFeed(0);
 
     const nav = $('#nav');
 
@@ -180,6 +200,7 @@
     intro
         .to(title, { x: () => titleTarget().x, y: () => titleTarget().y, scale: () => titleTarget().s, duration: 0.42 }, 0)
         .to('.intro-kicker, .scroll-hint', { opacity: 0, y: 20, duration: 0.2 }, 0)
+        .fromTo('.intro-portrait', { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.32 }, 0.06)
         .to('.nav-links, .nav-pct', { opacity: 1, duration: 0.1 }, 0.38)
         .to(card, { scale: () => (isMobile() ? 1.32 : 1.42), duration: 0.6 }, 0.2)
         .to('.intro-bg', { opacity: 0.25, duration: 0.6 }, 0.2)
@@ -228,7 +249,7 @@
     horizontal($('.services'), '.services-pin', $('#svcTrack'), self => { bar.style.width = (self.progress * 100) + '%'; focusSvc(); });
     ScrollTrigger.create({ trigger: '.services', start: 'top 60%', onEnter: focusSvc });
     gsap.from('.svc', {
-        y: 80, opacity: 0, stagger: 0.08, duration: 0.9, ease: 'power3.out',
+        opacity: 0, stagger: 0.08, duration: 0.9, ease: 'power3.out',
         scrollTrigger: { trigger: '.services', start: 'top 70%' }
     });
 
