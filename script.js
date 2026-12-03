@@ -66,8 +66,65 @@
 
     const nav = $('#nav');
 
+    /* ---------- Timecode do HUD ---------- */
+    const tc = $('#tc');
+    const introVideo = $('#introVideo');
+    if (tc && introVideo) {
+        const pad = n => String(Math.floor(n)).padStart(2, '0');
+        introVideo.addEventListener('timeupdate', () => {
+            const t = introVideo.currentTime;
+            tc.textContent = `00:${pad(t)}:${pad((t % 1) * 24)}`;
+        });
+    }
+
+    /* ---------- Progresso da rolagem ---------- */
+    const bar2 = $('#progressBar');
+    const pct = $('#pct');
+    const onScrollProgress = () => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+        bar2.style.width = (p * 100) + '%';
+        pct.textContent = String(Math.round(p * 100)).padStart(3, '0') + '%';
+    };
+    window.addEventListener('scroll', onScrollProgress, { passive: true });
+    onScrollProgress();
+
+    /* ---------- Letras embaralhando (efeito tech) ---------- */
+    const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&/<>_';
+    const scramble = (el) => {
+        const final = el.dataset.text || (el.dataset.text = el.textContent);
+        let frame = 0;
+        const total = 22;
+        const tick = () => {
+            frame++;
+            const reveal = Math.floor((frame / total) * final.length);
+            el.innerHTML = final.split('').map((ch, i) => {
+                if (i < reveal || ch === ' ') return ch;
+                return '<span class="sc">' + GLYPHS[(Math.random() * GLYPHS.length) | 0] + '</span>';
+            }).join('');
+            if (frame < total) requestAnimationFrame(tick); else el.textContent = final;
+        };
+        tick();
+    };
+
+    /* ---------- Números que contam ---------- */
+    const countUp = (el) => {
+        const end = +el.dataset.count;
+        const suffix = el.dataset.suffix || '';
+        const len = Math.max(2, String(end).length);
+        const t0 = performance.now();
+        const step = (now) => {
+            const k = Math.min(1, (now - t0) / 1400);
+            const v = Math.round(end * (1 - Math.pow(1 - k, 3)));
+            el.textContent = String(v).padStart(len, '0') + suffix;
+            if (k < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    };
+
     if (!motion) {
         nav.classList.add('is-solid');
+        $$('[data-count]').forEach(el => el.textContent = String(el.dataset.count).padStart(2, '0') + (el.dataset.suffix || ''));
         dots.forEach((d, i) => d.addEventListener('click', () => showFeed(i)));
         return;
     }
@@ -123,7 +180,7 @@
     intro
         .to(title, { x: () => titleTarget().x, y: () => titleTarget().y, scale: () => titleTarget().s, duration: 0.42 }, 0)
         .to('.intro-kicker, .scroll-hint', { opacity: 0, y: 20, duration: 0.2 }, 0)
-        .to('.nav-links', { opacity: 1, duration: 0.1 }, 0.38)
+        .to('.nav-links, .nav-pct', { opacity: 1, duration: 0.1 }, 0.38)
         .to(card, { scale: () => (isMobile() ? 1.32 : 1.42), duration: 0.6 }, 0.2)
         .to('.intro-bg', { opacity: 0.25, duration: 0.6 }, 0.2)
         .fromTo('.intro-claim', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.25 }, 0.6)
@@ -157,7 +214,19 @@
 
     // 3. Serviços
     const bar = $('#svcBar');
-    horizontal($('.services'), '.services-pin', $('#svcTrack'), self => { bar.style.width = (self.progress * 100) + '%'; });
+    const svcs = $$('.svc');
+    const focusSvc = () => {
+        const target = isMobile() ? window.innerWidth / 2 : window.innerWidth * 0.35;
+        let best = null, bestD = Infinity;
+        svcs.forEach(c => {
+            const b = c.getBoundingClientRect();
+            const d = Math.abs(b.left + b.width / 2 - target);
+            if (d < bestD) { bestD = d; best = c; }
+        });
+        svcs.forEach(c => c.classList.toggle('is-focus', c === best));
+    };
+    horizontal($('.services'), '.services-pin', $('#svcTrack'), self => { bar.style.width = (self.progress * 100) + '%'; focusSvc(); });
+    ScrollTrigger.create({ trigger: '.services', start: 'top 60%', onEnter: focusSvc });
     gsap.from('.svc', {
         y: 80, opacity: 0, stagger: 0.08, duration: 0.9, ease: 'power3.out',
         scrollTrigger: { trigger: '.services', start: 'top 70%' }
@@ -171,6 +240,7 @@
             const b = r.getBoundingClientRect();
             const d = Math.min(1, Math.abs(b.left + b.width / 2 - mid) / (window.innerWidth * 0.6));
             gsap.set(r, { scale: 1.06 - d * 0.22, opacity: 1 - d * 0.45 });
+            r.classList.toggle('is-focus', d < 0.25);
         });
     };
     horizontal($('.videos'), '.videos-pin', $('#vidTrack'), focusReels);
@@ -219,8 +289,33 @@
     }));
     gsap.from('.phone', { y: 120, rotate: -4, opacity: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '.insta', start: 'top 70%' } });
 
+    /* ---------- Títulos embaralham ao entrar ---------- */
+    $$('[data-scramble]').forEach(el => {
+        el.dataset.text = el.textContent;
+        ScrollTrigger.create({ trigger: el, start: 'top 85%', once: true, onEnter: () => scramble(el) });
+    });
+
+    /* ---------- Números contam ao aparecer ---------- */
+    $$('[data-count]').forEach(el => {
+        ScrollTrigger.create({ trigger: el, start: 'top 85%', once: true, onEnter: () => countUp(el) });
+    });
+    gsap.from('.stat', { y: 50, opacity: 0, stagger: 0.12, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: '.stats', start: 'top 80%' } });
+
+    /* ---------- Fotos das campanhas se revelam como uma cortina ---------- */
+    ScrollTrigger.batch('.brand-track img', {
+        start: 'top 92%',
+        once: true,
+        onEnter: batch => gsap.fromTo(batch,
+            { clipPath: 'inset(100% 0% 0% 0%)' },
+            { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, stagger: 0.08, ease: 'expo.out', overwrite: true })
+    });
+    gsap.fromTo('.contact-photo', { clipPath: 'inset(0% 0% 100% 0%)' }, {
+        clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.out',
+        scrollTrigger: { trigger: '.contact', start: 'top 75%' }
+    });
+
     /* ---------- Entradas suaves ---------- */
-    $$('.clients, .campaigns-head, .contact-copy, .contact-photo').forEach(el => {
+    $$('.clients, .campaigns-head, .contact-copy').forEach(el => {
         gsap.from(el, { y: 60, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' } });
     });
 

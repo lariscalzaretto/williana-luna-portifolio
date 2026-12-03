@@ -7,14 +7,18 @@
   <meta name="description" content="Marketing 360°, branding, direção criativa, produção executiva e audiovisual para marcas de moda.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@300;400;500&family=Oswald:wght@200;300;400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@300;400;500&family=Oswald:wght@200;300;400&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
+
+  <div class="grid-lines" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
 
   <!-- Navbar: o nome grande da abertura sobe e vira o logo daqui -->
   <header class="nav" id="nav">
     <a href="#top" class="nav-logo" aria-label="Início">WILLIANA LUNA</a>
+    <span class="nav-pct" id="pct" aria-hidden="true">000%</span>
     <nav class="nav-links">
       <a href="#servicos">Serviços</a>
       <a href="#videos">Vídeos</a>
@@ -31,9 +35,14 @@
       <div class="intro-shade"></div>
       <h1 class="intro-title" id="introTitle"><span>WILLIANA</span> <span>LUNA</span></h1>
       <div class="intro-card">
-        <video src="assets/videos/preview/abertura.mp4" poster="assets/videos/preview/abertura.jpg" autoplay muted loop playsinline></video>
+        <video id="introVideo" src="assets/videos/preview/abertura.mp4" poster="assets/videos/preview/abertura.jpg" autoplay muted loop playsinline></video>
+        <div class="hud" aria-hidden="true">
+          <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+          <span class="hud-rec">● REC</span><span class="hud-tc" id="tc">00:00:00</span>
+          <span class="hud-meta">4K · 24FPS · ISO 400</span>
+        </div>
       </div>
-      <p class="intro-kicker">Marketing 360° · Branding · Direção Criativa · Audiovisual</p>
+      <p class="intro-kicker">[ MARKETING 360° / BRANDING / DIREÇÃO CRIATIVA / AUDIOVISUAL ]</p>
       <div class="intro-claim">
         <p>Marcas de moda que<br><em>vendem</em> e são lembradas.</p>
       </div>
@@ -46,19 +55,27 @@
     <p class="reveal-words">15 anos construindo marcas de moda. Da estratégia à campanha no ar, com criação, produção e dados trabalhando juntos.</p>
   </section>
 
+  <!-- 2b. Números -->
+  <section class="stats" aria-label="Números">
+    <div class="stat"><b data-count="15">00</b><span>anos de mercado</span></div>
+    <div class="stat"><b data-count="9">00</b><span>serviços integrados</span></div>
+    <div class="stat"><b data-count="7">00</b><span>marcas atendidas</span></div>
+    <div class="stat"><b data-count="360" data-suffix="°">000</b><span>visão de marketing</span></div>
+  </section>
+
   <!-- 3. Serviços (rolagem horizontal) -->
   <section class="services" id="servicos">
     <div class="services-pin">
       <div class="services-head">
-        <span class="eyebrow">O que eu faço</span>
-        <h2>Serviços</h2>
+        <span class="eyebrow">[01] — O que eu faço</span>
+        <h2 data-scramble>Serviços</h2>
         <div class="services-progress"><span id="svcBar"></span></div>
       </div>
       <div class="services-track" id="svcTrack">
         <article class="svc">
           <div class="svc-media"><img src="assets/fotos/mn.jpg" alt="Marketing 360°" loading="lazy"></div>
           <div class="svc-text">
-            <span class="svc-num">01</span>
+            <span class="svc-num">[01/09]</span>
             <h3>Marketing 360°</h3>
             <p class="svc-tag">Marketing, branding e vendas trabalhando juntos.</p>
             <ul><li>Gestão integrada de marketing e comunicação.</li><li>Desenvolvimento de estratégias para marcas.</li><li>Planejamento de ações comerciais e institucionais.</li><li>Integração entre marketing digital, branding e vendas.</li></ul>
@@ -67,7 +84,7 @@
         <article class="svc">
           <div class="svc-media"><img src="assets/fotos/averara.jpg" alt="Branding e Posicionamento" loading="lazy"></div>
           <div class="svc-text">
-            <span class="svc-num">02</span>
+            <span class="svc-num">[02/09]</span>
             <h3>Branding e Posicionamento</h3>
             <p class="svc-tag">Identidade, posicionamento e narrativa de marca.</p>
             <ul><li>Construção e fortalecimento da identidade de marca.</li><li>Definição de posicionamento e diferenciação no mercado.</li><li>Desenvolvimento de conceitos e narrativas de marca.</li><li>Estratégias de reconhecimento e valorização da marca.</li></ul>
@@ -76,7 +93,7 @@
         <article class="svc">
           <div class="svc-media"><img src="assets/fotos/visualizacao mn (2).jpg" alt="Planejamento e Estratégia" loading="lazy"></div>
           <div class="svc-text">
-            <span class="svc-num">03</span>
+            <span class="svc-num">[03/09]</span>
             <h3>Planejamento e Estratégia</h3>
             <p class="svc-tag">Planos, lançamentos e calendários comerciais.</p>
             <ul><li>Desenvolvimento de planos estratégicos de marketing.</li><li>Planejamento de lançamentos de produtos e coleções.</li><li>Criação de calendários comerciais e promocionais.</li><li>Análise de mercado, tendências e comportamento do consumidor.</li></ul>
@@ -85,7 +102,7 @@
         <article class="svc">
           <div class="svc-media"><img src="assets/fotos/feed-2.jpg" alt="Social Media e Conteúdo" loading="lazy"></div>
           <div class="svc-text">
-            <span class="svc-num">04</span>
+            <span class="svc-num">[04/09]</span>
             <h3>Social Media e Conteúdo</h3>
             <p class="svc-tag">Estratégia e conteúdo para Instagram e TikTok.</p>
             <ul><li>Gestão estratégica de redes sociais.</li><li>Planejamento de conteúdo para Instagram e TikTok.</li><li>Desenvolvimento de campanhas e ações digitais.</li><li>Criação de roteiros, legendas e narrativas comerciais.</li><li>Acompanhamento de desempenho e engajamento.</li></ul>
@@ -94,7 +111,7 @@
         <article class="svc">
           <div class="svc-media"><img src="assets/fotos/heli.jpg" alt="Direção Criativa e Campanhas" loading="lazy"></div>
           <div class="svc-text">
-            <span class="svc-num">05</span>
+            <span class="svc-num">[05/09]</span>
             <h3>Direção Criativa e Campanhas</h3>
             <p class="svc-tag">Conceito, styling e campanhas de moda.</p>
             <ul><li>Desenvolvimento de conceitos criativos para campanhas.</li><li>Direção criativa de editoriais e produções de moda.</li><li>Planejamento visual de lançamentos e coleções.</li><li>Definição de cenários, styling e referências estéticas.</li><li>Direcionamento de fotografia e produção audiovisual.</li></ul>
@@ -103,7 +120,7 @@
         <article class="svc">
           <div class="svc-media"><img src="assets/fotos/capas/video 2.jpg" alt="Produção Executiva" loading="lazy"></div>
           <div class="svc-text">
-            <span class="svc-num">06</span>
+            <span class="svc-num">[06/09]</span>
             <h3>Produção Executiva</h3>
             <p class="svc-tag">Equipes, locações e produção até a entrega.</p>
             <ul><li>Organização e coordenação de produções fotográficas e audiovisuais.</li><li>Planejamento de equipes, cronogramas e locações.</li><li>Alinhamento com fotógrafos, modelos e fornecedores.</li><li>Supervisão das etapas de produção e entrega.</li><li>Gestão de recursos e necessidades operacionais.</li></ul>
@@ -112,16 +129,16 @@
         <article class="svc">
           <div class="svc-media"><img src="assets/fotos/capas/video 3.jpg" alt="Gestão de Projetos" loading="lazy"></div>
           <div class="svc-text">
-            <span class="svc-num">07</span>
+            <span class="svc-num">[07/09]</span>
             <h3>Gestão de Projetos</h3>
             <p class="svc-tag">Prazos, equipes e qualidade da execução.</p>
             <ul><li>Gerenciamento de projetos do planejamento à execução.</li><li>Organização de demandas, prazos e entregas.</li><li>Coordenação de equipes criativas e operacionais.</li><li>Acompanhamento da execução de campanhas.</li><li>Controle de qualidade e alinhamento dos resultados.</li></ul>
           </div>
         </article>
         <article class="svc">
-          <div class="svc-media"><img src="assets/fotos/nuxx.jpg" alt="IA Aplicada ao Marketing" loading="lazy"></div>
+          <div class="svc-media"><img src="assets/fotos/ia-marketing.jpg" alt="IA Aplicada ao Marketing" loading="lazy"></div>
           <div class="svc-text">
-            <span class="svc-num">08</span>
+            <span class="svc-num">[08/09]</span>
             <h3>IA Aplicada ao Marketing</h3>
             <p class="svc-tag">IA na criação, nas campanhas e nos processos.</p>
             <ul><li>Utilização de IA na criação de conteúdos visuais e digitais.</li><li>Desenvolvimento de conceitos e referências criativas com IA.</li><li>Aplicação de ferramentas de IA em campanhas de marketing.</li><li>Otimização de processos de criação e produção.</li><li>Apoio ao planejamento estratégico e à produtividade.</li></ul>
@@ -130,7 +147,7 @@
         <article class="svc">
           <div class="svc-media"><video src="assets/videos/preview/video-1.mp4" muted loop playsinline preload="none" class="lazy-play"></video></div>
           <div class="svc-text">
-            <span class="svc-num">09</span>
+            <span class="svc-num">[09/09]</span>
             <h3>Produção Audiovisual</h3>
             <p class="svc-tag">Roteiro, captação e edição de vídeos que vendem.</p>
             <ul><li>Criação e produção de vídeos para marcas e campanhas.</li><li>Desenvolvimento de roteiros criativos e comerciais.</li><li>Captação e edição de vídeos para redes sociais.</li><li>Produção de Reels, TikToks e vídeos institucionais.</li><li>Direção de vídeos de moda, editoriais e lançamentos.</li><li>Produção de vídeos promocionais e apresentação de produtos.</li><li>Cobertura audiovisual de campanhas e bastidores.</li></ul>
@@ -144,8 +161,8 @@
   <section class="videos" id="videos">
     <div class="videos-pin">
       <div class="videos-head">
-        <span class="eyebrow">Produção audiovisual</span>
-        <h2>Vídeos que vendem</h2>
+        <span class="eyebrow">[02] — Produção audiovisual</span>
+        <h2 data-scramble>Vídeos que vendem</h2>
         <p>Toque em um vídeo para assistir com som.</p>
       </div>
       <div class="videos-track" id="vidTrack">
@@ -179,34 +196,34 @@
 
   <!-- 5. Clientes -->
   <section class="clients">
-    <span class="eyebrow">Marcas atendidas</span>
+    <span class="eyebrow">[03] — Marcas atendidas</span>
     <div class="logo-marquee"><div class="logo-run"><img src="assets/logos/logo-1.png" alt="Marca atendida 1"><img src="assets/logos/logo-2.png" alt="Marca atendida 2"><img src="assets/logos/logo-3.png" alt="Marca atendida 3"><img src="assets/logos/logo-4.png" alt="Marca atendida 4"><img src="assets/logos/logo-5.png" alt="Marca atendida 5"><img src="assets/logos/logo-6.png" alt="Marca atendida 6"><img src="assets/logos/logo-7.png" alt="Marca atendida 7"><img src="assets/logos/logo-1.png" aria-hidden="true" alt="Marca atendida 1"><img src="assets/logos/logo-2.png" aria-hidden="true" alt="Marca atendida 2"><img src="assets/logos/logo-3.png" aria-hidden="true" alt="Marca atendida 3"><img src="assets/logos/logo-4.png" aria-hidden="true" alt="Marca atendida 4"><img src="assets/logos/logo-5.png" aria-hidden="true" alt="Marca atendida 5"><img src="assets/logos/logo-6.png" aria-hidden="true" alt="Marca atendida 6"><img src="assets/logos/logo-7.png" aria-hidden="true" alt="Marca atendida 7"></div></div>
   </section>
 
   <!-- 6. Campanhas -->
   <section class="campaigns" id="campanhas">
     <div class="campaigns-head">
-      <span class="eyebrow">Direção criativa e produção executiva</span>
-      <h2>Campanhas</h2>
+      <span class="eyebrow">[04] — Direção criativa e produção executiva</span>
+      <h2 data-scramble>Campanhas</h2>
     </div>
       <div class="brand-row">
-        <h3 class="brand-name">Ave Rara</h3>
+        <h3 class="brand-name" data-scramble>Ave Rara</h3>
         <div class="brand-track"><img src="assets/fotos/averara.jpg" alt="Ave Rara" loading="lazy"><img src="assets/fotos/averara 2.jpg" alt="Ave Rara" loading="lazy"><img src="assets/fotos/averara 3.jpg" alt="Ave Rara" loading="lazy"><img src="assets/fotos/averara 4.jpg" alt="Ave Rara" loading="lazy"><img src="assets/fotos/averara 5.jpg" alt="Ave Rara" loading="lazy"></div>
       </div>
       <div class="brand-row rev">
-        <h3 class="brand-name">Heli Fashion</h3>
+        <h3 class="brand-name" data-scramble>Heli Fashion</h3>
         <div class="brand-track"><img src="assets/fotos/heli.jpg" alt="Heli Fashion" loading="lazy"><img src="assets/fotos/heli 2.jpg" alt="Heli Fashion" loading="lazy"><img src="assets/fotos/heli 3.jpg" alt="Heli Fashion" loading="lazy"><img src="assets/fotos/heli 4.jpg" alt="Heli Fashion" loading="lazy"><img src="assets/fotos/heli 5.jpg" alt="Heli Fashion" loading="lazy"></div>
       </div>
       <div class="brand-row">
-        <h3 class="brand-name">Estratosfera</h3>
+        <h3 class="brand-name" data-scramble>Estratosfera</h3>
         <div class="brand-track"><img src="assets/fotos/Estratosfera.jpg" alt="Estratosfera" loading="lazy"><img src="assets/fotos/Estratosfera 2.jpg" alt="Estratosfera" loading="lazy"><img src="assets/fotos/Estratosfera 3.jpg" alt="Estratosfera" loading="lazy"><img src="assets/fotos/Estratosfera.jpg" alt="Estratosfera" loading="lazy"><img src="assets/fotos/Estratosfera 2.jpg" alt="Estratosfera" loading="lazy"></div>
       </div>
       <div class="brand-row rev">
-        <h3 class="brand-name">MN Confecções</h3>
+        <h3 class="brand-name" data-scramble>MN Confecções</h3>
         <div class="brand-track"><img src="assets/fotos/mn.jpg" alt="MN Confecções" loading="lazy"><img src="assets/fotos/mn 1.jpg" alt="MN Confecções" loading="lazy"><img src="assets/fotos/mn 2.jpg" alt="MN Confecções" loading="lazy"><img src="assets/fotos/mn 3.jpg" alt="MN Confecções" loading="lazy"><img src="assets/fotos/mn.jpg" alt="MN Confecções" loading="lazy"></div>
       </div>
       <div class="brand-row">
-        <h3 class="brand-name">Nuxx</h3>
+        <h3 class="brand-name" data-scramble>Nuxx</h3>
         <div class="brand-track"><img src="assets/fotos/nuxx.jpg" alt="Nuxx" loading="lazy"><img src="assets/fotos/nuxx 2.jpg" alt="Nuxx" loading="lazy"><img src="assets/fotos/nuxx 3.jpg" alt="Nuxx" loading="lazy"><img src="assets/fotos/nuxx.jpg" alt="Nuxx" loading="lazy"><img src="assets/fotos/nuxx 2.jpg" alt="Nuxx" loading="lazy"></div>
       </div>
   </section>
@@ -215,7 +232,7 @@
   <section class="insta" id="instagram">
     <div class="insta-pin">
       <div class="insta-copy">
-        <span class="eyebrow">Social media</span>
+        <span class="eyebrow">[05] — Social media</span>
         <h2>Feeds pensados<br>post a post</h2>
         <p>Planejamento, estética e narrativa comercial em cada grade.</p>
         <div class="feed-dots"><button class="feed-dot is-on" data-i="1" aria-label="Feed 1"></button><button class="feed-dot" data-i="2" aria-label="Feed 2"></button><button class="feed-dot" data-i="3" aria-label="Feed 3"></button><button class="feed-dot" data-i="4" aria-label="Feed 4"></button><button class="feed-dot" data-i="5" aria-label="Feed 5"></button></div>
@@ -242,7 +259,7 @@
   <section class="contact" id="contato">
     <div class="contact-photo"><img src="assets/fotos/Header 2.jpg" alt="Williana Luna" loading="lazy"></div>
     <div class="contact-copy">
-      <span class="eyebrow">Vamos conversar</span>
+      <span class="eyebrow">[06] — Vamos conversar</span>
       <h2>Sua marca merece<br><em>ser vista.</em></h2>
       <p>São Paulo · atendimento em todo o Brasil</p>
       <a href="https://wa.me/5511980427567" target="_blank" rel="noopener" class="btn"><svg viewBox="0 0 448 512" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zM223.9 415.2c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 334.1l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg> Iniciar conversa</a>
@@ -264,6 +281,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="script.js?v=7"></script>
+  <script src="script.js?v=8"></script>
 </body>
 </html>
