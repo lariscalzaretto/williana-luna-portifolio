@@ -1,144 +1,228 @@
-document.addEventListener('DOMContentLoaded', () => {
-    // 1. Lógica do Modal de Vídeos
-    const videoWrappers = document.querySelectorAll('.video-wrapper');
-    const videoModal = document.getElementById('video-modal');
-    const modalVideo = document.getElementById('modal-video');
-    const closeVideoBtn = document.getElementById('close-video-modal');
+/* Williana Luna — rolagem interativa (GSAP + ScrollTrigger + Lenis) */
+(() => {
+    const $ = (s, el = document) => el.querySelector(s);
+    const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
-    videoWrappers.forEach(wrapper => {
-        const video = wrapper.querySelector('video');
-        const carouselContainer = wrapper.closest('.carousel-container');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hasGsap = window.gsap && window.ScrollTrigger;
+    const motion = hasGsap && !reduce;
+    if (motion) document.documentElement.classList.add('js-motion');
 
-        wrapper.addEventListener('click', () => {
-            const isMobile = window.innerWidth <= 900;
+    /* ---------- Modais (vídeo com som e imagens ampliadas) ---------- */
+    const videoModal = $('#videoModal');
+    const modalVideo = $('#modalVideo');
+    const imageModal = $('#imageModal');
+    const modalImg = $('#modalImg');
+    let lenis = null;
 
-            if (isMobile) {
-                modalVideo.src = video.getAttribute('src');
-                videoModal.classList.add('active');
-                modalVideo.play();
-            } else {
-                if (video.paused) {
-                    document.querySelectorAll('.video-wrapper video').forEach(v => {
-                        v.pause();
-                        v.parentElement.classList.remove('is-playing');
-                        const otherContainer = v.closest('.carousel-container');
-                        if(otherContainer) otherContainer.classList.remove('is-paused');
-                    });
-                    
-                    video.play();
-                    wrapper.classList.add('is-playing');
-                    if(carouselContainer) carouselContainer.classList.add('is-paused');
-                } else {
-                    video.pause();
-                    wrapper.classList.remove('is-playing');
-                    if(carouselContainer) carouselContainer.classList.remove('is-paused');
-                }
-            }
-        });
-
-        video.addEventListener('ended', () => {
-            wrapper.classList.remove('is-playing');
-            if(carouselContainer) carouselContainer.classList.remove('is-paused');
-        });
-    });
-
-    const closeAndClearVideoModal = () => {
-        videoModal.classList.remove('active');
+    const openModal = (m) => { m.classList.add('is-open'); m.setAttribute('aria-hidden', 'false'); lenis && lenis.stop(); };
+    const closeModal = (m) => {
+        m.classList.remove('is-open');
+        m.setAttribute('aria-hidden', 'true');
         modalVideo.pause();
-        modalVideo.src = ''; 
-    };
-
-    closeVideoBtn.addEventListener('click', closeAndClearVideoModal);
-    videoModal.addEventListener('click', (e) => {
-        if (e.target === videoModal) closeAndClearVideoModal();
-    });
-    modalVideo.addEventListener('ended', closeAndClearVideoModal);
-
-    // 2. Lógica do Modal de Imagens (Feed)
-    const feedImages = document.querySelectorAll('.feed-img');
-    const imageModal = document.getElementById('image-modal');
-    const modalImg = document.getElementById('modal-img');
-    const closeImageBtn = document.getElementById('close-image-modal');
-
-    feedImages.forEach(img => {
-        img.addEventListener('click', () => {
-            modalImg.src = img.getAttribute('src');
-            imageModal.classList.add('active');
-        });
-    });
-
-    const closeAndClearImageModal = () => {
-        imageModal.classList.remove('active');
+        modalVideo.removeAttribute('src');
         modalImg.src = '';
+        lenis && lenis.start();
+    };
+    [videoModal, imageModal].forEach(m => {
+        m.addEventListener('click', e => { if (e.target === m || e.target.classList.contains('modal-close')) closeModal(m); });
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') [videoModal, imageModal].forEach(closeModal); });
+
+    $$('.reel').forEach(r => r.addEventListener('click', () => {
+        modalVideo.src = r.dataset.full;
+        openModal(videoModal);
+        modalVideo.play().catch(() => {});
+    }));
+    $$('.brand-track img, .feed-shot').forEach(img => img.addEventListener('click', () => {
+        modalImg.src = img.getAttribute('src');
+        openModal(imageModal);
+    }));
+
+    /* ---------- Vídeos leves: tocam só quando aparecem na tela ---------- */
+    const io = new IntersectionObserver(entries => {
+        entries.forEach(({ target, isIntersecting }) => {
+            if (isIntersecting) {
+                if (target.preload === 'none') target.preload = 'auto';
+                target.play().catch(() => {});
+            } else {
+                target.pause();
+            }
+        });
+    }, { rootMargin: '0px 200px', threshold: 0.15 });
+    $$('.lazy-play').forEach(v => io.observe(v));
+
+    /* ---------- Manifesto: separa as palavras ---------- */
+    const words = $('.reveal-words');
+    words.innerHTML = words.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
+
+    /* ---------- Feeds: troca manual pelos pontinhos ---------- */
+    const shots = $$('.feed-shot');
+    const dots = $$('.feed-dot');
+    const showFeed = (i) => {
+        shots.forEach((s, k) => s.classList.toggle('is-on', k === i));
+        dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
     };
 
-    closeImageBtn.addEventListener('click', closeAndClearImageModal);
-    imageModal.addEventListener('click', (e) => {
-        if (e.target === imageModal) closeAndClearImageModal();
-    });
+    const nav = $('#nav');
 
-    // 3. Lógica de Auto-Scroll Híbrido no Mobile
-    if (window.innerWidth <= 900) {
-        const carousels = document.querySelectorAll('.carousel-container');
-        
-        carousels.forEach(container => {
-            let isTouching = false;
-            const track = container.querySelector('.carousel-track');
-            const isReverse = container.classList.contains('reverse-scroll');
-            let currentScroll = 0; // Armazena a posição de forma flutuante para fluidez
-
-            // Pausa o giro quando o usuário interage
-            container.addEventListener('touchstart', () => isTouching = true, {passive: true});
-            container.addEventListener('touchend', () => {
-                setTimeout(() => isTouching = false, 1500); // Retoma 1.5s após soltar
-            });
-            
-            // Sincroniza a posição atual quando arrastado com o dedo (inércia do mobile)
-            container.addEventListener('scroll', () => {
-                if (isTouching) currentScroll = container.scrollLeft;
-            }, {passive: true});
-
-            // Ajuste inicial para carrosséis reversos
-            if (isReverse) {
-                setTimeout(() => {
-                    currentScroll = track.scrollWidth / 2;
-                    container.scrollLeft = currentScroll;
-                }, 100);
-            }
-
-            function autoScroll() {
-                // Roda automaticamente apenas se os modais não estiverem abertos
-                if (!isTouching && !videoModal.classList.contains('active') && !imageModal.classList.contains('active')) {
-                    const maxScroll = track.scrollWidth / 2;
-                    const speed = 0.6; // Velocidade constante
-                    
-                    if (isReverse) {
-                        currentScroll -= speed;
-                        if (currentScroll <= 0) currentScroll = maxScroll;
-                    } else {
-                        currentScroll += speed;
-                        if (currentScroll >= maxScroll) currentScroll = 0;
-                    }
-                    container.scrollLeft = currentScroll;
-                }
-                requestAnimationFrame(autoScroll);
-            }
-            requestAnimationFrame(autoScroll);
-        });
+    if (!motion) {
+        nav.classList.add('is-solid');
+        dots.forEach((d, i) => d.addEventListener('click', () => showFeed(i)));
+        return;
     }
-});
-// 4. Serviços: lista interativa (abre um por vez)
-document.querySelectorAll('.service-head').forEach(btn => {
-    btn.addEventListener('click', () => {
-        const item = btn.closest('.service');
-        const willOpen = !item.classList.contains('open');
-        document.querySelectorAll('.service.open').forEach(o => {
-            o.classList.remove('open');
-            o.querySelector('.service-head').setAttribute('aria-expanded', 'false');
-        });
-        if (willOpen) {
-            item.classList.add('open');
-            btn.setAttribute('aria-expanded', 'true');
+
+    /* ---------- Rolagem suave ---------- */
+    gsap.registerPlugin(ScrollTrigger);
+    if (window.Lenis) {
+        lenis = new Lenis({ duration: 1.1, smoothWheel: true });
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add(t => lenis.raf(t * 1000));
+        gsap.ticker.lagSmoothing(0);
+        $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+            const target = $(a.getAttribute('href'));
+            if (target) { e.preventDefault(); lenis.scrollTo(target, { offset: 0 }); }
+        }));
+    }
+    ScrollTrigger.config({ ignoreMobileResize: true });
+
+    /* ---------- 1. Abertura: o nome sobe e vira a navbar ---------- */
+    const title = $('#introTitle');
+    const navLogo = $('.nav-logo');
+    const card = $('.intro-card');
+    const isMobile = () => window.innerWidth <= 900;
+
+    const titleTarget = () => {
+        const n = navLogo.getBoundingClientRect();
+        const s = n.width / title.offsetWidth;
+        return {
+            x: (n.left + n.width / 2) - (title.offsetLeft + title.offsetWidth / 2),
+            y: (n.top + n.height / 2) - (title.offsetTop + title.offsetHeight / 2),
+            s
+        };
+    };
+
+    const intro = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+            trigger: '.intro',
+            start: 'top top',
+            end: () => '+=' + window.innerHeight * 1.6,
+            pin: '.intro-pin',
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+            onUpdate: self => {
+                const done = self.progress > 0.42;
+                nav.classList.toggle('is-solid', self.progress > 0.42);
+                gsap.set(navLogo, { opacity: done ? 1 : 0 });
+                gsap.set(title, { opacity: done ? 0 : 1 });
+            },
+            onLeave: () => { nav.classList.add('is-solid'); gsap.set(navLogo, { opacity: 1 }); gsap.set(title, { opacity: 0 }); }
         }
     });
-});
+    intro
+        .to(title, { x: () => titleTarget().x, y: () => titleTarget().y, scale: () => titleTarget().s, duration: 0.42 }, 0)
+        .to('.intro-kicker, .scroll-hint', { opacity: 0, y: 20, duration: 0.2 }, 0)
+        .to('.nav-links', { opacity: 1, duration: 0.1 }, 0.38)
+        .to(card, { scale: () => (isMobile() ? 1.32 : 1.42), duration: 0.6 }, 0.2)
+        .to('.intro-bg', { opacity: 0.25, duration: 0.6 }, 0.2)
+        .fromTo('.intro-claim', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.25 }, 0.6)
+        .to(card, { filter: 'brightness(0.45)', duration: 0.25 }, 0.6);
+
+    /* ---------- 2. Manifesto: palavras acendem ---------- */
+    gsap.to('.reveal-words .w', {
+        opacity: 1,
+        stagger: 0.08,
+        ease: 'none',
+        scrollTrigger: { trigger: '.manifesto', start: 'top 75%', end: 'bottom 70%', scrub: true }
+    });
+
+    /* ---------- Rolagem horizontal fixada (serviços e vídeos) ---------- */
+    const horizontal = (section, pin, track, onUpdate) => {
+        const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
+        return gsap.to(track, {
+            x: () => -dist(),
+            ease: 'none',
+            scrollTrigger: {
+                trigger: section,
+                start: 'top top',
+                end: () => '+=' + dist(),
+                pin,
+                scrub: 0.8,
+                invalidateOnRefresh: true,
+                onUpdate
+            }
+        });
+    };
+
+    // 3. Serviços
+    const bar = $('#svcBar');
+    horizontal($('.services'), '.services-pin', $('#svcTrack'), self => { bar.style.width = (self.progress * 100) + '%'; });
+    gsap.from('.svc', {
+        y: 80, opacity: 0, stagger: 0.08, duration: 0.9, ease: 'power3.out',
+        scrollTrigger: { trigger: '.services', start: 'top 70%' }
+    });
+
+    // 4. Vídeos: o carrossel gira grande, o do meio fica em destaque
+    const reels = $$('.reel');
+    const focusReels = () => {
+        const mid = window.innerWidth / 2;
+        reels.forEach(r => {
+            const b = r.getBoundingClientRect();
+            const d = Math.min(1, Math.abs(b.left + b.width / 2 - mid) / (window.innerWidth * 0.6));
+            gsap.set(r, { scale: 1.06 - d * 0.22, opacity: 1 - d * 0.45 });
+        });
+    };
+    horizontal($('.videos'), '.videos-pin', $('#vidTrack'), focusReels);
+    focusReels();
+
+    /* ---------- 6. Campanhas: fileiras andam com a rolagem ---------- */
+    $$('.brand-row').forEach(row => {
+        const track = $('.brand-track', row);
+        const rev = row.classList.contains('rev');
+        const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
+        gsap.fromTo(track,
+            { x: () => (rev ? -dist() : 0) },
+            {
+                x: () => (rev ? 0 : -dist()),
+                ease: 'none',
+                scrollTrigger: { trigger: row, start: 'top bottom', end: 'bottom top', scrub: 0.6, invalidateOnRefresh: true }
+            });
+        gsap.from($('.brand-name', row), {
+            xPercent: rev ? 15 : -15, opacity: 0, duration: 1.1, ease: 'power3.out',
+            scrollTrigger: { trigger: row, start: 'top 80%' }
+        });
+    });
+
+    /* ---------- 7. Instagram: rolando, os feeds trocam dentro do celular ---------- */
+    const igGrid = $('#igGrid');
+    let current = 0;
+    const igST = ScrollTrigger.create({
+        trigger: '.insta',
+        start: 'top top',
+        end: () => '+=' + window.innerHeight * 3,
+        pin: '.insta-pin',
+        scrub: true,
+        invalidateOnRefresh: true,
+        onUpdate: self => {
+            const seg = Math.min(shots.length - 1, Math.floor(self.progress * shots.length));
+            const local = self.progress * shots.length - seg; // 0..1 dentro de cada feed
+            if (seg !== current) { current = seg; showFeed(seg); }
+            const shot = shots[seg];
+            const extra = Math.max(0, shot.offsetHeight - igGrid.offsetHeight);
+            gsap.set(shot, { y: -extra * local });
+        }
+    });
+    dots.forEach((d, i) => d.addEventListener('click', () => {
+        const y = igST.start + (igST.end - igST.start) * ((i + 0.05) / shots.length);
+        lenis ? lenis.scrollTo(y) : window.scrollTo({ top: y, behavior: 'smooth' });
+    }));
+    gsap.from('.phone', { y: 120, rotate: -4, opacity: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '.insta', start: 'top 70%' } });
+
+    /* ---------- Entradas suaves ---------- */
+    $$('.clients, .campaigns-head, .contact-copy, .contact-photo').forEach(el => {
+        gsap.from(el, { y: 60, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' } });
+    });
+
+    window.addEventListener('load', () => ScrollTrigger.refresh());
+})();
