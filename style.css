@@ -311,7 +311,7 @@ html:not(.js-motion) .videos-track { width: auto; overflow-x: auto; }
 .reel {
     position: relative;
     flex: 0 0 auto;
-    height: min(66vh, 640px);
+    height: min(calc(100vh - 250px), 640px);
     aspect-ratio: 9 / 16;
     border-radius: 26px;
     overflow: hidden;
