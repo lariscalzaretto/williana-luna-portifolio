@@ -5,7 +5,7 @@
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const hasGsap = window.gsap && window.ScrollTrigger;
-    const motion = hasGsap && !reduce;
+    const motion = hasGsap; // efeitos ligados a rolagem rodam sempre; com "menos movimento" so desliga a rolagem suave
     if (motion) document.documentElement.classList.add('js-motion');
 
     /* ---------- Modais (vídeo com som e imagens ampliadas) ---------- */
@@ -153,7 +153,7 @@
 
     /* ---------- Rolagem suave ---------- */
     gsap.registerPlugin(ScrollTrigger);
-    if (window.Lenis) {
+    if (window.Lenis && !reduce) {
         lenis = new Lenis({ duration: 1.1, smoothWheel: true });
         lenis.on('scroll', ScrollTrigger.update);
         gsap.ticker.add(t => lenis.raf(t * 1000));

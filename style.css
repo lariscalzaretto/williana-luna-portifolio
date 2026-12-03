@@ -491,9 +491,6 @@ html:not(.js-motion) .feed-shot { transition: opacity 0.5s; }
     .contact-photo { justify-self: center; max-width: 220px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .logo-run, .scroll-hint { animation: none; }
-}
 
 
 /* =========================================================
@@ -568,7 +565,6 @@ html:not(.js-motion) .feed-shot { transition: opacity 0.5s; }
     .stat:nth-child(2) { border-right: 0; }
     .hud-meta { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .hud-rec { animation: none; } }
 
 .svc-media img[src*="marketing-360"] { object-position: 50% 18%; }
 
@@ -618,4 +614,3 @@ html:not(.js-motion) .feed-shot { transition: opacity 0.5s; }
     .keep-scrolling span { font-size: 0.55rem; letter-spacing: 0.18em; }
     .keep-scrolling i { height: 34px; }
 }
-@media (prefers-reduced-motion: reduce) { .keep-scrolling i::after { animation: none; top: 0; height: 100%; } }
