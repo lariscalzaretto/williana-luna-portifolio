@@ -100,11 +100,13 @@
     /* ---------- Progresso da rolagem ---------- */
     const bar2 = $('#progressBar');
     const pct = $('#pct');
+    const keep = $('#keepScrolling');
     const onScrollProgress = () => {
         const max = document.documentElement.scrollHeight - window.innerHeight;
         const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
         bar2.style.width = (p * 100) + '%';
         pct.textContent = String(Math.round(p * 100)).padStart(3, '0') + '%';
+        keep.classList.toggle('is-hidden', p > 0.96);
     };
     window.addEventListener('scroll', onScrollProgress, { passive: true });
     onScrollProgress();
