@@ -452,16 +452,7 @@ html:not(.js-motion) .feed-shot { transition: opacity 0.5s; }
 /* =========================================================
    CAMADA TECH — preto e branco, grade, HUD, progresso
    ========================================================= */
-/* Fotos e vídeos em preto e branco; ganham cor quando ficam em foco */
-.intro img, .intro video, .svc-media img, .svc-media video, .reel video,
-.brand-track img, .contact-photo img, .phone-sm img {
-    filter: grayscale(1) contrast(1.08);
-    transition: filter 0.6s ease, transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.intro-bg { filter: grayscale(1) blur(34px) !important; }
-.svc.is-focus .svc-media img, .svc.is-focus .svc-media video,
-.reel.is-focus video, .brand-track img:hover, .contact-photo:hover img { filter: grayscale(0) contrast(1); }
-@media (hover: hover) { .svc:hover .svc-media img, .svc:hover .svc-media video { filter: grayscale(0); } }
+/* Fotos e vídeos ficam coloridos; só a interface é preto e branco */
 
 /* Grade de linhas fixa no fundo */
 .grid-lines {
